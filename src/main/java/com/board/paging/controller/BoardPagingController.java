@@ -1,5 +1,6 @@
 package com.board.paging.controller;
 
+import java.text.MessageFormat;
 import java.util.Collections;
 import java.util.List;
 
@@ -96,7 +97,7 @@ public class BoardPagingController {
 		
 		List<MenuDTO>  menuList  =  menuMapper.getMenuList();
 		
-		MenuDTO        menuDTO   =  menuMapper.getMenuByName(menu_id);
+		MenuDTO        menuDTO   =  menuMapper.getMenuName(menu_id);
 		
 		ModelAndView   mv   =  new  ModelAndView();
 		mv.addObject("menuList",   menuList );
@@ -122,4 +123,87 @@ public class BoardPagingController {
 		return         mv;
 	}
 	
+	// http://loaclhost:9090/BoardPaging/View?idx=21&nowpage=1&menu_id=MENU01
+	@RequestMapping("/BoardPaging/View")
+	public ModelAndView view( int idx, int nowpage, String menu_id ) {
+		
+		List<MenuDTO> menuList = menuMapper.getMenuList();
+		
+		// 해당게시물의 조회수를 증가한다
+		boardPagingMapper.incHit( idx ); 
+		
+		// 보여줄 게시물의 정보 조회 (idx)
+		BoardDTO board = boardPagingMapper.getBoardByIdx( idx );
+		
+		// board Content \n -> <br>
+		String content  = board.getContent();
+		content         = content.replace("\n", "<br>");
+		board.setContent( content );
+		
+		MenuDTO    menuDTO = menuMapper.getMenuName( menu_id );
+		
+		ModelAndView mv = new ModelAndView();
+		mv.addObject("menuList", menuList );
+		mv.addObject("menuDTO", menuDTO   );
+		mv.addObject("board", board       );
+		mv.addObject("nowpage", nowpage   );
+		mv.setViewName("boardpaing/view"  );
+		return mv;
+	}
+
+	// http://localhost:9090/BoardPaging/Delete?idx=22&menu_id=MENU01&nowpage=1
+	@RequestMapping("/BoardPaging/Delete")
+	public ModelAndView delete( String idx, String menu_id, int nowpage) {
+		
+		// 넘어온 idx 로 게시글을 삭제한다
+        boardPagingMapper.deleteBoard( idx ); 
+		
+		ModelAndView    mv     =   new ModelAndView();
+		String          fmt    =   "redirect:/BoardPaging/List?menu_id={0}&nowpage={1}";
+		String          loc    =   MessageFormat.format(fmt, menu_id, nowpage );
+		mv.setViewName( loc );
+		return             mv;
+	}
+	
+	// Get 방식 전송 : <a href="">, location.href="", redirect:
+	// query string 
+	// http://localhost:9090/BoardPaging/Update?idx=20&menu_id=MENU01&nowpage=1
+	@RequestMapping("/BoardPaging/UpdateForm")
+	public ModelAndView update( int idx, String menu_id, int nowpage) {
+		
+		List<MenuDTO> menuList = menuMapper.getMenuList();
+		
+		// 넘겨줄 현재 메뉴의 정보
+		MenuDTO    menuDTO     = menuMapper.getMenuName(menu_id);
+				
+	    // 넘어온 글번호로 수정할 게시글을 조회
+		BoardDTO     board     = boardPagingMapper.getBoardByIdx(idx);		
+		
+		ModelAndView mv = new ModelAndView();
+		mv.addObject("menuList", menuList );
+		mv.addObject("menuDTO", menuDTO );
+		mv.addObject("board", board );		
+		mv.addObject("nowpage", nowpage );		
+		mv.setViewName("boardpaging/update");
+		return         mv;
+	}
+	// http://localhost:9090/BoardPaging/Update
+	// POST (FORM data) : id, menu_id, nowpage, title, content
+	@RequestMapping("/BoardPaging/Update")
+	public ModelAndView update( int nowpage, BoardDTO boardDTO) {
+		
+	// 넘어온 정보로 idx 번의 Board data 를 수정한다
+	boardPagingMapper.updateBoard( boardDTO );	
+		
+	String     menu_id = boardDTO.getMenu_id();
+	
+	ModelAndView mv = new ModelAndView();
+	String      fmt = "redirect:/BoardPaging/List?menu_id{0}&nowpagie={1}";
+	String      loc = MessageFormat.format(fmt, 
+			menu_id, nowpage);
+	mv.setViewName( loc );
+	return       mv;
+		
+	}
 }
+

@@ -21,7 +21,7 @@
   
   </select>
   
-  <select id="getMenuByName">
+  <select id="getMenuName">
   
     SELECT   MENU_ID, MENU_NAME, MENU_SEQ
      FROM    MENUS
@@ -91,7 +91,5 @@
       WHERE   MENU_ID = #{ menu_id }
   
   </update>
-  
-  
   
 </mapper>

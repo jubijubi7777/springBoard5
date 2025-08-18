@@ -16,6 +16,18 @@ public interface BoardPagingMapper {
 
 	void insertBoard(BoardDTO boardDTO);
 
+	BoardDTO getBoard(BoardDTO boardDTO);
+
+	BoardDTO getBoardByIdx(int idx);
+
+	void incHit(int idx);
+
+	void deleteBoard(String idx);
+
+	void updateBoard(BoardDTO boardDTO);
+
+
+
 	
 	
 }
